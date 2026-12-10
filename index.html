@@ -32,14 +32,16 @@
     --gap: clamp(8px, 2.2vmin, 14px);
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-  html, body { margin: 0; height: 100%; }
+  html, body { margin: 0; height: 100%; overflow: hidden; }
+  html, body, .app { touch-action: none; }   /* no page scroll/pan/bounce, so taps never turn into scrolls */
   body {
     background: var(--bg);
     font-family: "Avenir Next", "Nunito", "Segoe UI Rounded", system-ui, -apple-system, sans-serif;
     color: #fff;
     overscroll-behavior: none;
+    position: fixed; inset: 0; width: 100%;
     -webkit-user-select: none; user-select: none;
-    touch-action: manipulation;
+    -webkit-touch-callout: none;
   }
   .app {
     height: 100dvh;
@@ -66,6 +68,7 @@
   }
   .digits-box { flex: 1 1 auto; position: relative; min-height: 0; }
   .digits {
+    touch-action: pan-y;
     position: absolute; inset: 0;
     display: flex; flex-wrap: wrap; align-content: center; justify-content: flex-end;
     font-weight: 800; line-height: 1.08;
@@ -79,6 +82,7 @@
     flex: 0 0 auto;
     max-height: 3.6em;
     overflow-y: auto;
+    touch-action: pan-y;               /* the word list may still scroll */
     font-size: clamp(13px, 3.6vmin, 17px);
     line-height: 1.2;
     color: #3d5230;
@@ -299,9 +303,12 @@ function press(k) {
   render();
 }
 
-document.getElementById("pad").addEventListener("click", e => {
+// register the key on touch-down, so a slightly sliding finger still counts as a press
+document.getElementById("pad").addEventListener("pointerdown", e => {
   const b = e.target.closest("button[data-k]");
-  if (b) press(b.dataset.k);
+  if (!b) return;
+  e.preventDefault();
+  press(b.dataset.k);
 });
 document.addEventListener("keydown", e => {
   if (speaking && e.key !== "Enter" && e.key !== " ") return;
